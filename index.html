@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>☕ Smart Teapot 418 AI</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: linear-gradient(135deg, #ff9966, #ffcc33);
+  text-align: center;
+  overflow: hidden;
+}
+
+h1 {
+  margin-top: 40px;
+  font-size: 42px;
+}
+
+button {
+  padding: 15px 30px;
+  font-size: 18px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  background: #e74c3c;
+  color: white;
+  transition: 0.2s;
+}
+
+button:hover {
+  transform: scale(1.1);
+}
+
+#response {
+  margin-top: 30px;
+  font-size: 24px;
+  color: #b30000;
+  min-height: 60px;
+  padding: 10px;
+}
+
+#mood {
+  margin-top: 10px;
+  font-size: 18px;
+}
+
+#progress {
+  width: 300px;
+  height: 20px;
+  background: #ddd;
+  margin: 20px auto;
+  border-radius: 10px;
+  overflow: hidden;
+  display: none;
+}
+
+#bar {
+  height: 100%;
+  width: 0%;
+  background: green;
+}
+
+.teapot {
+  font-size: 90px;
+  animation: float 2s infinite alternate;
+}
+
+@keyframes float {
+  from { transform: translateY(0); }
+  to { transform: translateY(-10px); }
+}
+</style>
+</head>
+
+<body>
+
+<h1>☕ Smart Teapot 418</h1>
+
+<div class="teapot">🫖</div>
+
+<button onclick="brew()">Brew Coffee</button>
+
+<div id="progress">
+  <div id="bar"></div>
+</div>
+
+<div id="mood"></div>
+<div id="response"></div>
+
+<script>
+const API_KEY = "PASTE_YOUR_GEMINI_API_KEY_HERE";
+
+let moods = ["😡 Angry", "😐 Judging", "😈 Evil", "🧠 Philosophical", "😴 Lazy"];
+
+async function brew() {
+
+  let mood = moods[Math.floor(Math.random() * moods.length)];
+  document.getElementById("mood").innerText = "Mood: " + mood;
+
+  let progress = document.getElementById("progress");
+  let bar = document.getElementById("bar");
+  let response = document.getElementById("response");
+
+  progress.style.display = "block";
+  bar.style.width = "0%";
+  response.innerText = "Brewing coffee... ☕";
+
+  let width = 0;
+
+  let interval = setInterval(() => {
+    width += Math.random() * 20;
+    bar.style.width = width + "%";
+
+    if (width >= 100) {
+      clearInterval(interval);
+
+      setTimeout(async () => {
+        progress.style.display = "none";
+        response.innerText = "Thinking... 🤖";
+
+        try {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${API_KEY}`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [{
+                    text: "You are a sarcastic teapot. Refuse to make coffee in a funny, savage, short way."
+                  }]
+                }]
+              })
+            }
+          );
+
+          const data = await res.json();
+
+          let reply =
+            data.candidates?.[0]?.content?.parts?.[0]?.text ||
+            "418 I'm a teapot ☕";
+
+          response.innerText = reply;
+
+          speak(reply);
+
+        } catch (err) {
+          response.innerText = "418 I'm a teapot ☕ (AI also refused)";
+        }
+
+        // Shake effect
+        document.body.style.transform = "translateX(10px)";
+        setTimeout(() => {
+          document.body.style.transform = "translateX(-10px)";
+        }, 100);
+        setTimeout(() => {
+          document.body.style.transform = "translateX(0)";
+        }, 200);
+
+        // Beep sound
+        let audio = new Audio("https://www.soundjay.com/button/beep-07.wav");
+        audio.play();
+
+      }, 500);
+    }
+  }, 200);
+}
+
+// 🔊 Voice
+function speak(text) {
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.pitch = 0.8;
+  speech.rate = 0.9;
+  speech.lang = "en-US";
+  speechSynthesis.speak(speech);
+}
+</script>
+
+</body>
+</html>
